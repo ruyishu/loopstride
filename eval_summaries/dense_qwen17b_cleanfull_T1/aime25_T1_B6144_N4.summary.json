@@ -1,0 +1,23 @@
+{
+  "model": "dense_qwen17b_cleanfull_T1",
+  "bench": "aime25",
+  "ut_steps": 1,
+  "avg_loops_per_token": 1.0,
+  "questions": 30,
+  "samples_per_question": 4,
+  "accuracy_pct": 16.67,
+  "mean_output_tokens": 5726.3,
+  "mean_token_loops": 5726.3,
+  "truncation_rate_pct": 77.5,
+  "wall_seconds": 451.7,
+  "tokens_per_sec": 1521.3,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 0.0,
+    "acc@2048": 0.0,
+    "acc@4096": 10.0
+  },
+  "pass_at_k_pct": 23.33,
+  "maj_at_k_pct": 23.33,
+  "strict_math_verify": true
+}

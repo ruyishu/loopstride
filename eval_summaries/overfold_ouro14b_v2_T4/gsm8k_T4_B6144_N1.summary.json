@@ -1,0 +1,21 @@
+{
+  "model": "overfold_ouro14b_v2_T4",
+  "bench": "gsm8k",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 84.8,
+  "mean_output_tokens": 641.5,
+  "mean_token_loops": 2565.9,
+  "truncation_rate_pct": 1.6,
+  "wall_seconds": 555.3,
+  "tokens_per_sec": 577.6,
+  "budget_curve": {
+    "acc@512": 50.4,
+    "acc@1024": 80.0,
+    "acc@2048": 84.0,
+    "acc@4096": 84.6
+  },
+  "strict_math_verify": true
+}

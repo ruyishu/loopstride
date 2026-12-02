@@ -1,0 +1,21 @@
+{
+  "model": "loopstride_v2_14b_T3",
+  "bench": "gsm8k",
+  "ut_steps": 3,
+  "avg_loops_per_token": 3.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 92.6,
+  "mean_output_tokens": 1017.6,
+  "mean_token_loops": 3052.8,
+  "truncation_rate_pct": 2.4,
+  "wall_seconds": 730.5,
+  "tokens_per_sec": 696.5,
+  "budget_curve": {
+    "acc@512": 22.0,
+    "acc@1024": 71.4,
+    "acc@2048": 89.4,
+    "acc@4096": 92.6
+  },
+  "strict_math_verify": true
+}

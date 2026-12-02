@@ -1,0 +1,23 @@
+{
+  "model": "base_ouro26b_v2_T4",
+  "bench": "aime24",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 30,
+  "samples_per_question": 4,
+  "accuracy_pct": 21.67,
+  "mean_output_tokens": 5663.4,
+  "mean_token_loops": 22653.5,
+  "truncation_rate_pct": 78.33,
+  "wall_seconds": 8482.6,
+  "tokens_per_sec": 80.1,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 0.0,
+    "acc@2048": 0.83,
+    "acc@4096": 11.67
+  },
+  "pass_at_k_pct": 26.67,
+  "maj_at_k_pct": 26.67,
+  "strict_math_verify": true
+}

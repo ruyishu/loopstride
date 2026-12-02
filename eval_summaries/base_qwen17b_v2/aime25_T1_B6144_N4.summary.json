@@ -1,0 +1,23 @@
+{
+  "model": "base_qwen17b_v2",
+  "bench": "aime25",
+  "ut_steps": 1,
+  "avg_loops_per_token": 1.0,
+  "questions": 30,
+  "samples_per_question": 4,
+  "accuracy_pct": 13.33,
+  "mean_output_tokens": 5900.6,
+  "mean_token_loops": 5900.6,
+  "truncation_rate_pct": 86.67,
+  "wall_seconds": 467.9,
+  "tokens_per_sec": 1513.3,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 0.0,
+    "acc@2048": 0.0,
+    "acc@4096": 5.83
+  },
+  "pass_at_k_pct": 16.67,
+  "maj_at_k_pct": 16.67,
+  "strict_math_verify": true
+}

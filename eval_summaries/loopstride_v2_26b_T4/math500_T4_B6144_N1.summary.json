@@ -1,0 +1,21 @@
+{
+  "model": "loopstride_v2_26b_T4",
+  "bench": "math500",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 87.2,
+  "mean_output_tokens": 2325.1,
+  "mean_token_loops": 9300.5,
+  "truncation_rate_pct": 10.0,
+  "wall_seconds": 9638.7,
+  "tokens_per_sec": 120.6,
+  "budget_curve": {
+    "acc@512": 1.8,
+    "acc@1024": 21.2,
+    "acc@2048": 59.4,
+    "acc@4096": 81.6
+  },
+  "strict_math_verify": true
+}

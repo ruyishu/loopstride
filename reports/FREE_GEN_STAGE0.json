@@ -1,0 +1,70 @@
+{
+  "n_probes": 168,
+  "avg_retained_blocks": 33.17,
+  "avg_deleted_blocks": 11.07,
+  "results": [
+    {
+      "model": "Ouro-1.4B",
+      "ut_steps": 1,
+      "retained_acc_pct": 85.12,
+      "deleted_acc_pct": 45.83
+    },
+    {
+      "model": "Ouro-1.4B",
+      "ut_steps": 2,
+      "retained_acc_pct": 92.26,
+      "deleted_acc_pct": 66.07
+    },
+    {
+      "model": "Ouro-1.4B",
+      "ut_steps": 3,
+      "retained_acc_pct": 94.05,
+      "deleted_acc_pct": 74.4
+    },
+    {
+      "model": "Ouro-1.4B",
+      "ut_steps": 4,
+      "retained_acc_pct": 94.05,
+      "deleted_acc_pct": 74.4
+    },
+    {
+      "model": "Qwen3-1.7B",
+      "ut_steps": 1,
+      "retained_acc_pct": 52.98,
+      "deleted_acc_pct": 23.21
+    }
+  ],
+  "ouro14b_T2_to_T4_deleted_rescue": {
+    "T2_wrong_T4_right_count": 25,
+    "T2_right_T4_wrong_count": 11,
+    "net_rescued_questions": 14,
+    "bootstrap_ci": {
+      "n": 168,
+      "mean_a": 0.6607142857142857,
+      "mean_b": 0.7440476190476191,
+      "delta_b_minus_a": 0.0833333358168602,
+      "ci95": [
+        0.01785714365541935,
+        0.1547619104385376
+      ],
+      "p_boot": 0.013000000268220901
+    },
+    "sample_rescued_ids": [
+      "math500-111",
+      "math500-114",
+      "math500-124",
+      "math500-138",
+      "math500-162",
+      "math500-213",
+      "math500-215",
+      "math500-254",
+      "math500-299",
+      "math500-318",
+      "math500-33",
+      "math500-330",
+      "math500-357",
+      "math500-358",
+      "math500-373"
+    ]
+  }
+}

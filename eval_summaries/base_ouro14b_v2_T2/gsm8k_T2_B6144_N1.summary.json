@@ -1,0 +1,21 @@
+{
+  "model": "base_ouro14b_v2_T2",
+  "bench": "gsm8k",
+  "ut_steps": 2,
+  "avg_loops_per_token": 2.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 89.4,
+  "mean_output_tokens": 1165.0,
+  "mean_token_loops": 2330.0,
+  "truncation_rate_pct": 1.8,
+  "wall_seconds": 607.7,
+  "tokens_per_sec": 958.5,
+  "budget_curve": {
+    "acc@512": 30.2,
+    "acc@1024": 66.6,
+    "acc@2048": 80.8,
+    "acc@4096": 87.0
+  },
+  "strict_math_verify": true
+}

@@ -1,0 +1,21 @@
+{
+  "model": "base_ouro14b_v2_T3",
+  "bench": "math500",
+  "ut_steps": 3,
+  "avg_loops_per_token": 3.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 77.4,
+  "mean_output_tokens": 2848.2,
+  "mean_token_loops": 8544.7,
+  "truncation_rate_pct": 20.4,
+  "wall_seconds": 3762.3,
+  "tokens_per_sec": 378.5,
+  "budget_curve": {
+    "acc@512": 1.8,
+    "acc@1024": 23.4,
+    "acc@2048": 49.8,
+    "acc@4096": 69.0
+  },
+  "strict_math_verify": true
+}

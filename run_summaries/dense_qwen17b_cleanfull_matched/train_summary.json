@@ -1,0 +1,114 @@
+{
+  "source_model": "/data/ibu-bi-ai-share-disk/zk/model/Qwen3-1.7B",
+  "data": "/data/ibu-bi-ai-share-disk/zk/project/loopstride/data/compiled_v2_14b/clean_full_v2.jsonl",
+  "samples": 4874,
+  "epochs": 1,
+  "lr": 6e-06,
+  "lambda_prog": 0.0,
+  "prog_margin": 0.08,
+  "lambda_anchor": 0.0,
+  "seed": 42,
+  "wall_minutes": 35.43,
+  "history_tail": [
+    {
+      "step": 140,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3095,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 3.87e-06,
+      "elapsed_min": 16.24
+    },
+    {
+      "step": 160,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.318,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 3.29e-06,
+      "elapsed_min": 18.52
+    },
+    {
+      "step": 180,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3137,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 2.7e-06,
+      "elapsed_min": 20.88
+    },
+    {
+      "step": 200,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3213,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 2.15e-06,
+      "elapsed_min": 23.21
+    },
+    {
+      "step": 220,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3443,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 1.65e-06,
+      "elapsed_min": 25.53
+    },
+    {
+      "step": 240,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3338,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 1.23e-06,
+      "elapsed_min": 27.82
+    },
+    {
+      "step": 260,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3445,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 9e-07,
+      "elapsed_min": 30.13
+    },
+    {
+      "step": 280,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3112,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 6.9e-07,
+      "elapsed_min": 32.46
+    },
+    {
+      "step": 300,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3255,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 6e-07,
+      "elapsed_min": 34.79
+    },
+    {
+      "step": 304,
+      "total_steps": 304,
+      "epoch": 1,
+      "loss_ce": 0.3307,
+      "loss_prog": 0.0,
+      "loss_anchor": 0.0,
+      "lr": 6e-07,
+      "elapsed_min": 35.27
+    }
+  ]
+}

@@ -1,0 +1,1135 @@
+{
+  "starvation_audits": [
+    {
+      "model": "Ouro-1.4B-Thinking",
+      "evaluated_tokens": 180897,
+      "top1_agree_r2_vs_r4_pct": 94.93,
+      "top1_agree_r3_vs_r4_pct": 98.06,
+      "starved_tokens_pct_gain_lt_005": 81.69,
+      "next_tok_acc_by_loop_pct": {
+        "r2": 88.32,
+        "r3": 89.12,
+        "r4": 89.2,
+        "r6": 88.94
+      },
+      "mean_nll_by_loop": {
+        "r1": 0.603,
+        "r2": 0.3394,
+        "r3": 0.3114,
+        "r4": 0.3086,
+        "r5": 0.3111,
+        "r6": 0.3157
+      },
+      "flip_r2_right_to_r4_wrong_pct": 1.6,
+      "flip_r3_right_to_r4_wrong_pct": 0.73,
+      "flip_r4_right_to_r6_wrong_pct": 1.34,
+      "flip_r2_wrong_to_r4_right_pct": 2.48,
+      "seconds": 70.3
+    },
+    {
+      "model": "Ouro-2.6B-Thinking",
+      "evaluated_tokens": 113441,
+      "top1_agree_r2_vs_r4_pct": 96.55,
+      "top1_agree_r3_vs_r4_pct": 98.58,
+      "starved_tokens_pct_gain_lt_005": 85.27,
+      "next_tok_acc_by_loop_pct": {
+        "r2": 88.9,
+        "r3": 89.1,
+        "r4": 89.13,
+        "r6": 89.02
+      },
+      "mean_nll_by_loop": {
+        "r1": 0.4315,
+        "r2": 0.3165,
+        "r3": 0.3072,
+        "r4": 0.3061,
+        "r5": 0.3074,
+        "r6": 0.3092
+      },
+      "flip_r2_right_to_r4_wrong_pct": 1.27,
+      "flip_r3_right_to_r4_wrong_pct": 0.55,
+      "flip_r4_right_to_r6_wrong_pct": 0.78,
+      "flip_r2_wrong_to_r4_right_pct": 1.5,
+      "seconds": 72.7
+    }
+  ],
+  "phase_models": [
+    {
+      "model": "Ouro-1.4B-Thinking",
+      "is_ouro": true,
+      "num_loops": 4,
+      "seconds": 86.7,
+      "by_skip": {
+        "0": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 94.63,
+            "rhs_mean_nll": 0.2002
+          },
+          "r2": {
+            "n": 272,
+            "rhs_token_acc_pct": 96.09,
+            "rhs_mean_nll": 0.1062
+          },
+          "r3": {
+            "n": 272,
+            "rhs_token_acc_pct": 97.05,
+            "rhs_mean_nll": 0.0837
+          },
+          "r4": {
+            "n": 272,
+            "rhs_token_acc_pct": 97.33,
+            "rhs_mean_nll": 0.0807
+          }
+        },
+        "1": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 83.75,
+            "rhs_mean_nll": 0.5814
+          },
+          "r2": {
+            "n": 272,
+            "rhs_token_acc_pct": 88.71,
+            "rhs_mean_nll": 0.415
+          },
+          "r3": {
+            "n": 272,
+            "rhs_token_acc_pct": 89.89,
+            "rhs_mean_nll": 0.3462
+          },
+          "r4": {
+            "n": 272,
+            "rhs_token_acc_pct": 90.07,
+            "rhs_mean_nll": 0.3335
+          }
+        },
+        "2": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 77.64,
+            "rhs_mean_nll": 0.8428
+          },
+          "r2": {
+            "n": 272,
+            "rhs_token_acc_pct": 82.64,
+            "rhs_mean_nll": 0.6503
+          },
+          "r3": {
+            "n": 272,
+            "rhs_token_acc_pct": 84.85,
+            "rhs_mean_nll": 0.5516
+          },
+          "r4": {
+            "n": 272,
+            "rhs_token_acc_pct": 85.44,
+            "rhs_mean_nll": 0.5314
+          }
+        },
+        "3": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 73.45,
+            "rhs_mean_nll": 1.0337
+          },
+          "r2": {
+            "n": 272,
+            "rhs_token_acc_pct": 77.03,
+            "rhs_mean_nll": 0.8765
+          },
+          "r3": {
+            "n": 272,
+            "rhs_token_acc_pct": 79.07,
+            "rhs_mean_nll": 0.7707
+          },
+          "r4": {
+            "n": 272,
+            "rhs_token_acc_pct": 81.38,
+            "rhs_mean_nll": 0.7417
+          }
+        },
+        "5": {
+          "r1": {
+            "n": 119,
+            "rhs_token_acc_pct": 68.35,
+            "rhs_mean_nll": 1.2525
+          },
+          "r2": {
+            "n": 119,
+            "rhs_token_acc_pct": 71.6,
+            "rhs_mean_nll": 1.1348
+          },
+          "r3": {
+            "n": 119,
+            "rhs_token_acc_pct": 72.6,
+            "rhs_mean_nll": 1.0232
+          },
+          "r4": {
+            "n": 119,
+            "rhs_token_acc_pct": 74.02,
+            "rhs_mean_nll": 0.9857
+          }
+        }
+      }
+    },
+    {
+      "model": "Ouro-2.6B-Thinking",
+      "is_ouro": true,
+      "num_loops": 4,
+      "seconds": 113.0,
+      "by_skip": {
+        "0": {
+          "r1": {
+            "n": 183,
+            "rhs_token_acc_pct": 95.4,
+            "rhs_mean_nll": 0.15
+          },
+          "r2": {
+            "n": 183,
+            "rhs_token_acc_pct": 96.62,
+            "rhs_mean_nll": 0.0941
+          },
+          "r3": {
+            "n": 183,
+            "rhs_token_acc_pct": 97.44,
+            "rhs_mean_nll": 0.0768
+          },
+          "r4": {
+            "n": 183,
+            "rhs_token_acc_pct": 97.5,
+            "rhs_mean_nll": 0.0726
+          }
+        },
+        "1": {
+          "r1": {
+            "n": 183,
+            "rhs_token_acc_pct": 86.0,
+            "rhs_mean_nll": 0.4479
+          },
+          "r2": {
+            "n": 183,
+            "rhs_token_acc_pct": 90.71,
+            "rhs_mean_nll": 0.3183
+          },
+          "r3": {
+            "n": 183,
+            "rhs_token_acc_pct": 91.34,
+            "rhs_mean_nll": 0.2667
+          },
+          "r4": {
+            "n": 183,
+            "rhs_token_acc_pct": 92.31,
+            "rhs_mean_nll": 0.2577
+          }
+        },
+        "2": {
+          "r1": {
+            "n": 183,
+            "rhs_token_acc_pct": 81.49,
+            "rhs_mean_nll": 0.689
+          },
+          "r2": {
+            "n": 183,
+            "rhs_token_acc_pct": 85.28,
+            "rhs_mean_nll": 0.5026
+          },
+          "r3": {
+            "n": 183,
+            "rhs_token_acc_pct": 87.66,
+            "rhs_mean_nll": 0.4246
+          },
+          "r4": {
+            "n": 183,
+            "rhs_token_acc_pct": 88.2,
+            "rhs_mean_nll": 0.4093
+          }
+        },
+        "3": {
+          "r1": {
+            "n": 183,
+            "rhs_token_acc_pct": 77.15,
+            "rhs_mean_nll": 0.8659
+          },
+          "r2": {
+            "n": 183,
+            "rhs_token_acc_pct": 82.02,
+            "rhs_mean_nll": 0.6674
+          },
+          "r3": {
+            "n": 183,
+            "rhs_token_acc_pct": 83.51,
+            "rhs_mean_nll": 0.6002
+          },
+          "r4": {
+            "n": 183,
+            "rhs_token_acc_pct": 83.66,
+            "rhs_mean_nll": 0.5778
+          }
+        },
+        "5": {
+          "r1": {
+            "n": 85,
+            "rhs_token_acc_pct": 69.94,
+            "rhs_mean_nll": 1.0819
+          },
+          "r2": {
+            "n": 85,
+            "rhs_token_acc_pct": 76.36,
+            "rhs_mean_nll": 0.8985
+          },
+          "r3": {
+            "n": 85,
+            "rhs_token_acc_pct": 76.98,
+            "rhs_mean_nll": 0.8418
+          },
+          "r4": {
+            "n": 85,
+            "rhs_token_acc_pct": 77.5,
+            "rhs_mean_nll": 0.8139
+          }
+        }
+      }
+    },
+    {
+      "model": "Qwen3-1.7B",
+      "is_ouro": false,
+      "num_loops": 1,
+      "seconds": 39.1,
+      "by_skip": {
+        "0": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 82.57,
+            "rhs_mean_nll": 1.2618
+          }
+        },
+        "1": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 75.38,
+            "rhs_mean_nll": 1.7329
+          }
+        },
+        "2": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 70.7,
+            "rhs_mean_nll": 1.961
+          }
+        },
+        "3": {
+          "r1": {
+            "n": 272,
+            "rhs_token_acc_pct": 68.72,
+            "rhs_mean_nll": 2.0125
+          }
+        },
+        "5": {
+          "r1": {
+            "n": 119,
+            "rhs_token_acc_pct": 60.1,
+            "rhs_mean_nll": 2.3926
+          }
+        }
+      }
+    },
+    {
+      "model": "Ouro-1.4B-Thinking-T6",
+      "is_ouro": true,
+      "num_loops": 6,
+      "seconds": 61.9,
+      "by_skip": {
+        "0": {
+          "r1": {
+            "n": 135,
+            "rhs_token_acc_pct": 94.34,
+            "rhs_mean_nll": 0.2072
+          },
+          "r2": {
+            "n": 135,
+            "rhs_token_acc_pct": 95.98,
+            "rhs_mean_nll": 0.0957
+          },
+          "r3": {
+            "n": 135,
+            "rhs_token_acc_pct": 97.24,
+            "rhs_mean_nll": 0.0786
+          },
+          "r4": {
+            "n": 135,
+            "rhs_token_acc_pct": 97.35,
+            "rhs_mean_nll": 0.0781
+          },
+          "r5": {
+            "n": 135,
+            "rhs_token_acc_pct": 96.93,
+            "rhs_mean_nll": 0.0798
+          },
+          "r6": {
+            "n": 135,
+            "rhs_token_acc_pct": 96.7,
+            "rhs_mean_nll": 0.0863
+          }
+        },
+        "1": {
+          "r1": {
+            "n": 135,
+            "rhs_token_acc_pct": 85.77,
+            "rhs_mean_nll": 0.5406
+          },
+          "r2": {
+            "n": 135,
+            "rhs_token_acc_pct": 89.53,
+            "rhs_mean_nll": 0.3501
+          },
+          "r3": {
+            "n": 135,
+            "rhs_token_acc_pct": 90.67,
+            "rhs_mean_nll": 0.2832
+          },
+          "r4": {
+            "n": 135,
+            "rhs_token_acc_pct": 90.97,
+            "rhs_mean_nll": 0.2648
+          },
+          "r5": {
+            "n": 135,
+            "rhs_token_acc_pct": 90.59,
+            "rhs_mean_nll": 0.269
+          },
+          "r6": {
+            "n": 135,
+            "rhs_token_acc_pct": 90.97,
+            "rhs_mean_nll": 0.2677
+          }
+        },
+        "2": {
+          "r1": {
+            "n": 135,
+            "rhs_token_acc_pct": 79.92,
+            "rhs_mean_nll": 0.7255
+          },
+          "r2": {
+            "n": 135,
+            "rhs_token_acc_pct": 85.01,
+            "rhs_mean_nll": 0.5324
+          },
+          "r3": {
+            "n": 135,
+            "rhs_token_acc_pct": 87.76,
+            "rhs_mean_nll": 0.4377
+          },
+          "r4": {
+            "n": 135,
+            "rhs_token_acc_pct": 87.96,
+            "rhs_mean_nll": 0.4189
+          },
+          "r5": {
+            "n": 135,
+            "rhs_token_acc_pct": 88.43,
+            "rhs_mean_nll": 0.4172
+          },
+          "r6": {
+            "n": 135,
+            "rhs_token_acc_pct": 88.64,
+            "rhs_mean_nll": 0.4198
+          }
+        },
+        "3": {
+          "r1": {
+            "n": 135,
+            "rhs_token_acc_pct": 74.62,
+            "rhs_mean_nll": 0.9253
+          },
+          "r2": {
+            "n": 135,
+            "rhs_token_acc_pct": 79.16,
+            "rhs_mean_nll": 0.7266
+          },
+          "r3": {
+            "n": 135,
+            "rhs_token_acc_pct": 81.65,
+            "rhs_mean_nll": 0.6194
+          },
+          "r4": {
+            "n": 135,
+            "rhs_token_acc_pct": 83.21,
+            "rhs_mean_nll": 0.6096
+          },
+          "r5": {
+            "n": 135,
+            "rhs_token_acc_pct": 82.78,
+            "rhs_mean_nll": 0.6009
+          },
+          "r6": {
+            "n": 135,
+            "rhs_token_acc_pct": 83.04,
+            "rhs_mean_nll": 0.5941
+          }
+        },
+        "5": {
+          "r1": {
+            "n": 60,
+            "rhs_token_acc_pct": 70.84,
+            "rhs_mean_nll": 1.088
+          },
+          "r2": {
+            "n": 60,
+            "rhs_token_acc_pct": 74.99,
+            "rhs_mean_nll": 1.0137
+          },
+          "r3": {
+            "n": 60,
+            "rhs_token_acc_pct": 74.94,
+            "rhs_mean_nll": 0.8659
+          },
+          "r4": {
+            "n": 60,
+            "rhs_token_acc_pct": 76.06,
+            "rhs_mean_nll": 0.8449
+          },
+          "r5": {
+            "n": 60,
+            "rhs_token_acc_pct": 76.52,
+            "rhs_mean_nll": 0.85
+          },
+          "r6": {
+            "n": 60,
+            "rhs_token_acc_pct": 75.93,
+            "rhs_mean_nll": 0.8448
+          }
+        }
+      }
+    }
+  ],
+  "cases": [
+    {
+      "id": "math_train-4",
+      "question": "Sam is hired for a 20-day period. On days that he works, he earns $\\$$60. For each day that he does not work, $\\$$30 is subtracted from his earnings. At the end of the 20-day period, he received $\\$$660. How many days di",
+      "target_step": "Divide both sides by -90: $ y = 6 $",
+      "lhs": "Divide both sides by -90: $ y =",
+      "rhs": " 6 $",
+      "skipped_examples": {
+        "skip_0": {
+          "r2": {
+            "pred": " 6 $",
+            "tok_acc": 1.0,
+            "nll": 0.035,
+            "dropped_steps": []
+          },
+          "r4": {
+            "pred": " 6 $",
+            "tok_acc": 1.0,
+            "nll": 0.059,
+            "dropped_steps": []
+          }
+        },
+        "skip_1": {
+          "r2": {
+            "pred": " \\16",
+            "tok_acc": 0.0,
+            "nll": 2.324,
+            "dropped_steps": [
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\1 $",
+            "tok_acc": 0.333,
+            "nll": 1.162,
+            "dropped_steps": [
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        },
+        "skip_2": {
+          "r2": {
+            "pred": " \\1 $",
+            "tok_acc": 0.333,
+            "nll": 1.302,
+            "dropped_steps": [
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\6 $",
+            "tok_acc": 0.667,
+            "nll": 0.63,
+            "dropped_steps": [
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        },
+        "skip_3": {
+          "r2": {
+            "pred": " 1 $",
+            "tok_acc": 0.667,
+            "nll": 0.928,
+            "dropped_steps": [
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " 4 $",
+            "tok_acc": 0.667,
+            "nll": 0.734,
+            "dropped_steps": [
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        },
+        "skip_5": {
+          "r2": {
+            "pred": " \\26",
+            "tok_acc": 0.0,
+            "nll": 3.104,
+            "dropped_steps": [
+              "Solve for $ x $ in the first equation: $ x = 20 - y $",
+              "Substitute $ x = 20 - y $ into the second equation: $ 60(20 - y) - 30y = 660 $",
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\20",
+            "tok_acc": 0.0,
+            "nll": 2.229,
+            "dropped_steps": [
+              "Solve for $ x $ in the first equation: $ x = 20 - y $",
+              "Substitute $ x = 20 - y $ into the second equation: $ 60(20 - y) - 30y = 660 $",
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "math_train-8",
+      "question": "Tim wants to invest some money in a bank which compounds quarterly with an annual interest rate of $7\\%$. To the nearest dollar, how much money should he invest if he wants a total of $\\$60,\\!000$ at the end of $5$ years",
+      "target_step": "Solve for $ P $: $ P = \\frac{60000}{1.414778} $",
+      "lhs": "Solve for $ P $: $ P =",
+      "rhs": " \\frac{60000}{1.414778} $",
+      "skipped_examples": {
+        "skip_0": {
+          "r2": {
+            "pred": " \\frac{60000}{1.414778} \\",
+            "tok_acc": 0.947,
+            "nll": 0.224,
+            "dropped_steps": []
+          },
+          "r4": {
+            "pred": " \\frac{60000}{1.414778} \\",
+            "tok_acc": 0.947,
+            "nll": 0.161,
+            "dropped_steps": []
+          }
+        },
+        "skip_1": {
+          "r2": {
+            "pred": " \\frac{60000}{1.414778} \\",
+            "tok_acc": 0.947,
+            "nll": 0.281,
+            "dropped_steps": [
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\frac{60000}{1.414778} \\",
+            "tok_acc": 0.947,
+            "nll": 0.216,
+            "dropped_steps": [
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          }
+        },
+        "skip_2": {
+          "r2": {
+            "pred": " \\frac{60000}{(.0858822 \\",
+            "tok_acc": 0.526,
+            "nll": 1.651,
+            "dropped_steps": [
+              "Raise to power: $ 1.0175^{20} \\approx 1.414778 $",
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\frac{60000}{(.0877780 $",
+            "tok_acc": 0.737,
+            "nll": 1.113,
+            "dropped_steps": [
+              "Raise to power: $ 1.0175^{20} \\approx 1.414778 $",
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          }
+        },
+        "skip_3": {
+          "r2": {
+            "pred": " \\frac{60000}{(.0848780 \\",
+            "tok_acc": 0.684,
+            "nll": 1.513,
+            "dropped_steps": [
+              "Add 1 to fraction: $ 1 + 0.0175 = 1.0175 $",
+              "Raise to power: $ 1.0175^{20} \\approx 1.414778 $",
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\frac{60000}{(.0872780 \\",
+            "tok_acc": 0.632,
+            "nll": 1.176,
+            "dropped_steps": [
+              "Add 1 to fraction: $ 1 + 0.0175 = 1.0175 $",
+              "Raise to power: $ 1.0175^{20} \\approx 1.414778 $",
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          }
+        },
+        "skip_5": {
+          "r2": {
+            "pred": " \\frac{60000}{\\(.0862780 \\",
+            "tok_acc": 0.579,
+            "nll": 1.656,
+            "dropped_steps": [
+              "Simplify exponent: $ 4 \\cdot 5 = 20 $",
+              "Simplify fraction: $ \\frac{0.07}{4} = 0.0175 $",
+              "Add 1 to fraction: $ 1 + 0.0175 = 1.0175 $",
+              "Raise to power: $ 1.0175^{20} \\approx 1.414778 $",
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\frac{60000}{\\(.0842780 \\",
+            "tok_acc": 0.632,
+            "nll": 1.397,
+            "dropped_steps": [
+              "Simplify exponent: $ 4 \\cdot 5 = 20 $",
+              "Simplify fraction: $ \\frac{0.07}{4} = 0.0175 $",
+              "Add 1 to fraction: $ 1 + 0.0175 = 1.0175 $",
+              "Raise to power: $ 1.0175^{20} \\approx 1.414778 $",
+              "Equation becomes: $ 60000 = P \\cdot 1.414778 $"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "math_train-40",
+      "question": "Express $\\frac{0.\\overline{666}}{1.\\overline{333}}$ as a common fraction.",
+      "target_step": "$ y = 1.\\overline{333} $",
+      "lhs": "$ y =",
+      "rhs": " 1.\\overline{333} $",
+      "skipped_examples": {
+        "skip_0": {
+          "r2": {
+            "pred": " 1.\\overline{333} $",
+            "tok_acc": 1.0,
+            "nll": 0.003,
+            "dropped_steps": []
+          },
+          "r4": {
+            "pred": " 1.\\overline{333} $",
+            "tok_acc": 1.0,
+            "nll": 0.002,
+            "dropped_steps": []
+          }
+        },
+        "skip_1": {
+          "r2": {
+            "pred": " 1.\\overline{333} $",
+            "tok_acc": 1.0,
+            "nll": 0.005,
+            "dropped_steps": [
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $"
+            ]
+          },
+          "r4": {
+            "pred": " 1.\\overline{333} $",
+            "tok_acc": 1.0,
+            "nll": 0.016,
+            "dropped_steps": [
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $"
+            ]
+          }
+        },
+        "skip_2": {
+          "r2": {
+            "pred": " 60overline{333} $",
+            "tok_acc": 0.818,
+            "nll": 0.692,
+            "dropped_steps": [
+              "$ 9x = 6 $",
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $"
+            ]
+          },
+          "r4": {
+            "pred": " 6.\\overline{333} $",
+            "tok_acc": 0.909,
+            "nll": 0.253,
+            "dropped_steps": [
+              "$ 9x = 6 $",
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $"
+            ]
+          }
+        },
+        "skip_3": {
+          "r2": {
+            "pred": " 1.overline{333} $",
+            "tok_acc": 0.909,
+            "nll": 0.073,
+            "dropped_steps": [
+              "$ 10x - x = 6.\\overline{666} - 0.\\overline{666} $",
+              "$ 9x = 6 $",
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $"
+            ]
+          },
+          "r4": {
+            "pred": " 1.\\overline{333} $",
+            "tok_acc": 1.0,
+            "nll": 0.004,
+            "dropped_steps": [
+              "$ 10x - x = 6.\\overline{666} - 0.\\overline{666} $",
+              "$ 9x = 6 $",
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "math_train-40",
+      "question": "Express $\\frac{0.\\overline{666}}{1.\\overline{333}}$ as a common fraction.",
+      "target_step": "$ 9z = 3 $",
+      "lhs": "$ 9z =",
+      "rhs": " 3 $",
+      "skipped_examples": {
+        "skip_0": {
+          "r2": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.003,
+            "dropped_steps": []
+          },
+          "r4": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.003,
+            "dropped_steps": []
+          }
+        },
+        "skip_1": {
+          "r2": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.006,
+            "dropped_steps": [
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          },
+          "r4": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.018,
+            "dropped_steps": [
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          }
+        },
+        "skip_2": {
+          "r2": {
+            "pred": " 3.",
+            "tok_acc": 0.667,
+            "nll": 1.052,
+            "dropped_steps": [
+              "$ 10z = 3.\\overline{333} $",
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          },
+          "r4": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.171,
+            "dropped_steps": [
+              "$ 10z = 3.\\overline{333} $",
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          }
+        },
+        "skip_3": {
+          "r2": {
+            "pred": " 1.\\",
+            "tok_acc": 0.333,
+            "nll": 3.78,
+            "dropped_steps": [
+              "$ z = 0.\\overline{333} $",
+              "$ 10z = 3.\\overline{333} $",
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          },
+          "r4": {
+            "pred": " 1.\\",
+            "tok_acc": 0.333,
+            "nll": 2.843,
+            "dropped_steps": [
+              "$ z = 0.\\overline{333} $",
+              "$ 10z = 3.\\overline{333} $",
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          }
+        },
+        "skip_5": {
+          "r2": {
+            "pred": " 6.",
+            "tok_acc": 0.333,
+            "nll": 2.428,
+            "dropped_steps": [
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $",
+              "$ y = 1.\\overline{333} $",
+              "$ z = 0.\\overline{333} $",
+              "$ 10z = 3.\\overline{333} $",
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          },
+          "r4": {
+            "pred": " 33",
+            "tok_acc": 0.667,
+            "nll": 0.805,
+            "dropped_steps": [
+              "$ x = \\frac{6}{9} = \\frac{2}{3} $",
+              "$ y = 1.\\overline{333} $",
+              "$ z = 0.\\overline{333} $",
+              "$ 10z = 3.\\overline{333} $",
+              "$ 10z - z = 3.\\overline{333} - 0.\\overline{333} $"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "math_train-0",
+      "question": "Let \\[f(x) = \\left\\{\n\\begin{array}{cl} ax+3, &\\text{ if }x>2, \\\\\nx-5 &\\text{ if } -2 \\le x \\le 2, \\\\\n2x-b &\\text{ if } x <-2.\n\\end{array}\n\\right.\\]Find $a+b$ if the piecewise function is continuous (which means that its ",
+      "target_step": "$ b = 3 $",
+      "lhs": "$ b =",
+      "rhs": " 3 $",
+      "skipped_examples": {
+        "skip_0": {
+          "r2": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.002,
+            "dropped_steps": []
+          },
+          "r4": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.001,
+            "dropped_steps": []
+          }
+        },
+        "skip_1": {
+          "r2": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.1,
+            "dropped_steps": [
+              "$ -b = -3 $"
+            ]
+          },
+          "r4": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.017,
+            "dropped_steps": [
+              "$ -b = -3 $"
+            ]
+          }
+        },
+        "skip_2": {
+          "r2": {
+            "pred": " 2 $",
+            "tok_acc": 0.667,
+            "nll": 1.114,
+            "dropped_steps": [
+              "$ -4 - b = -7 $",
+              "$ -b = -3 $"
+            ]
+          },
+          "r4": {
+            "pred": " 3 $",
+            "tok_acc": 1.0,
+            "nll": 0.648,
+            "dropped_steps": [
+              "$ -4 - b = -7 $",
+              "$ -b = -3 $"
+            ]
+          }
+        },
+        "skip_3": {
+          "r2": {
+            "pred": " 2 $",
+            "tok_acc": 0.667,
+            "nll": 1.356,
+            "dropped_steps": [
+              "$ 2(-2) - b = -2 - 5 $",
+              "$ -4 - b = -7 $",
+              "$ -b = -3 $"
+            ]
+          },
+          "r4": {
+            "pred": " 2 $",
+            "tok_acc": 0.667,
+            "nll": 1.291,
+            "dropped_steps": [
+              "$ 2(-2) - b = -2 - 5 $",
+              "$ -4 - b = -7 $",
+              "$ -b = -3 $"
+            ]
+          }
+        },
+        "skip_5": {
+          "r2": {
+            "pred": " -3 $",
+            "tok_acc": 0.667,
+            "nll": 0.652,
+            "dropped_steps": [
+              "$ a = -3 $",
+              "To ensure continuity at $ x = -2 $, the value of $ f(x) $ from the left ($ 2x - b $) must equal the value from the right ($ x - 5 $):",
+              "$ 2(-2) - b = -2 - 5 $",
+              "$ -4 - b = -7 $",
+              "$ -b = -3 $"
+            ]
+          },
+          "r4": {
+            "pred": " -3 $",
+            "tok_acc": 0.667,
+            "nll": 0.662,
+            "dropped_steps": [
+              "$ a = -3 $",
+              "To ensure continuity at $ x = -2 $, the value of $ f(x) $ from the left ($ 2x - b $) must equal the value from the right ($ x - 5 $):",
+              "$ 2(-2) - b = -2 - 5 $",
+              "$ -4 - b = -7 $",
+              "$ -b = -3 $"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "math_train-4",
+      "question": "Sam is hired for a 20-day period. On days that he works, he earns $\\$$60. For each day that he does not work, $\\$$30 is subtracted from his earnings. At the end of the 20-day period, he received $\\$$660. How many days di",
+      "target_step": "Divide both sides by -90: $ y = 6 $",
+      "lhs": "Divide both sides by -90: $ y =",
+      "rhs": " 6 $",
+      "skipped_examples": {
+        "skip_0": {
+          "r2": {
+            "pred": " 6 $",
+            "tok_acc": 1.0,
+            "nll": 0.066,
+            "dropped_steps": []
+          },
+          "r4": {
+            "pred": " 6 $",
+            "tok_acc": 1.0,
+            "nll": 0.051,
+            "dropped_steps": []
+          }
+        },
+        "skip_1": {
+          "r2": {
+            "pred": " \\16",
+            "tok_acc": 0.0,
+            "nll": 1.889,
+            "dropped_steps": [
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\6 $",
+            "tok_acc": 0.667,
+            "nll": 1.219,
+            "dropped_steps": [
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        },
+        "skip_2": {
+          "r2": {
+            "pred": " \\1 $",
+            "tok_acc": 0.333,
+            "nll": 0.996,
+            "dropped_steps": [
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " \\6 $",
+            "tok_acc": 0.667,
+            "nll": 0.903,
+            "dropped_steps": [
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        },
+        "skip_3": {
+          "r2": {
+            "pred": " 2 $",
+            "tok_acc": 0.667,
+            "nll": 0.903,
+            "dropped_steps": [
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " 1 $",
+            "tok_acc": 0.667,
+            "nll": 0.714,
+            "dropped_steps": [
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        },
+        "skip_5": {
+          "r2": {
+            "pred": " 2 $",
+            "tok_acc": 0.667,
+            "nll": 1.466,
+            "dropped_steps": [
+              "Solve for $ x $ in the first equation: $ x = 20 - y $",
+              "Substitute $ x = 20 - y $ into the second equation: $ 60(20 - y) - 30y = 660 $",
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          },
+          "r4": {
+            "pred": " 2 $",
+            "tok_acc": 0.667,
+            "nll": 1.223,
+            "dropped_steps": [
+              "Solve for $ x $ in the first equation: $ x = 20 - y $",
+              "Substitute $ x = 20 - y $ into the second equation: $ 60(20 - y) - 30y = 660 $",
+              "Expand the equation: $ 1200 - 60y - 30y = 660 $",
+              "Combine like terms: $ 1200 - 90y = 660 $",
+              "Subtract 1200 from both sides: $ -90y = -540 $"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "model": "gpqa_direct_14b_T4",
+  "bench": "gpqa_diamond",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 198,
+  "samples_per_question": 1,
+  "accuracy_pct": 24.75,
+  "mean_output_tokens": 4451.8,
+  "mean_token_loops": 17807.1,
+  "truncation_rate_pct": 53.54,
+  "wall_seconds": 4264.3,
+  "tokens_per_sec": 206.7,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 2.53,
+    "acc@2048": 12.12,
+    "acc@4096": 20.71
+  },
+  "strict_math_verify": true
+}

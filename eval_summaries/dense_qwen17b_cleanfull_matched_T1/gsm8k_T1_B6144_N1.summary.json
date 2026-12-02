@@ -1,0 +1,21 @@
+{
+  "model": "dense_qwen17b_cleanfull_matched_T1",
+  "bench": "gsm8k",
+  "ut_steps": 1,
+  "avg_loops_per_token": 1.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 87.2,
+  "mean_output_tokens": 1418.1,
+  "mean_token_loops": 1418.1,
+  "truncation_rate_pct": 1.4,
+  "wall_seconds": 280.8,
+  "tokens_per_sec": 2524.9,
+  "budget_curve": {
+    "acc@512": 5.2,
+    "acc@1024": 43.4,
+    "acc@2048": 78.0,
+    "acc@4096": 86.8
+  },
+  "strict_math_verify": true
+}

@@ -1,0 +1,21 @@
+{
+  "model": "olympiad_base_26b_T4",
+  "bench": "olympiadbench",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 200,
+  "samples_per_question": 1,
+  "accuracy_pct": 24.0,
+  "mean_output_tokens": 5255.5,
+  "mean_token_loops": 21022.1,
+  "truncation_rate_pct": 69.5,
+  "wall_seconds": 13391.4,
+  "tokens_per_sec": 78.5,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 1.5,
+    "acc@2048": 9.0,
+    "acc@4096": 16.5
+  },
+  "strict_math_verify": true
+}

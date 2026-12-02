@@ -1,0 +1,23 @@
+{
+  "model": "overfold_ouro14b_v2_T4",
+  "bench": "aime24",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 30,
+  "samples_per_question": 4,
+  "accuracy_pct": 20.0,
+  "mean_output_tokens": 4457.3,
+  "mean_token_loops": 17829.4,
+  "truncation_rate_pct": 55.83,
+  "wall_seconds": 2455.4,
+  "tokens_per_sec": 217.8,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 0.83,
+    "acc@2048": 1.67,
+    "acc@4096": 11.67
+  },
+  "pass_at_k_pct": 46.67,
+  "maj_at_k_pct": 40.0,
+  "strict_math_verify": true
+}

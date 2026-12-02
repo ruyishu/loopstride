@@ -1,0 +1,21 @@
+{
+  "model": "dense_qwen17b_v3_dpo_T1",
+  "bench": "math500",
+  "ut_steps": 1,
+  "avg_loops_per_token": 1.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 74.0,
+  "mean_output_tokens": 2182.8,
+  "mean_token_loops": 2182.8,
+  "truncation_rate_pct": 11.6,
+  "wall_seconds": 562.6,
+  "tokens_per_sec": 1939.9,
+  "budget_curve": {
+    "acc@512": 3.4,
+    "acc@1024": 28.4,
+    "acc@2048": 61.6,
+    "acc@4096": 71.0
+  },
+  "strict_math_verify": true
+}

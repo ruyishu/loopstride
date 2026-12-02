@@ -1,0 +1,84 @@
+{
+  "source_model": "/data/ibu-bi-ai-share-disk/zk/project/ourloop/models/hf/Ouro-2.6B-Thinking",
+  "data": "/data/ibu-bi-ai-share-disk/zk/project/loopstride/data/compiled_v2_26b/clean_full_v2_s01.jsonl",
+  "samples": 1882,
+  "epochs": 1,
+  "lr": 5e-06,
+  "lambda_prog": 0.25,
+  "prog_margin": 0.08,
+  "lambda_anchor": 0.15,
+  "seed": 42,
+  "wall_minutes": 78.26,
+  "history_tail": [
+    {
+      "step": 1,
+      "total_steps": 117,
+      "epoch": 1,
+      "loss_ce": 0.3104,
+      "loss_prog": 0.0814,
+      "loss_anchor": 0.0068,
+      "lr": 2e-06,
+      "elapsed_min": 0.71
+    },
+    {
+      "step": 20,
+      "total_steps": 117,
+      "epoch": 1,
+      "loss_ce": 0.2628,
+      "loss_prog": 0.0807,
+      "loss_anchor": 0.0065,
+      "lr": 4.8e-06,
+      "elapsed_min": 13.07
+    },
+    {
+      "step": 40,
+      "total_steps": 117,
+      "epoch": 1,
+      "loss_ce": 0.2831,
+      "loss_prog": 0.084,
+      "loss_anchor": 0.0079,
+      "lr": 4e-06,
+      "elapsed_min": 26.58
+    },
+    {
+      "step": 60,
+      "total_steps": 117,
+      "epoch": 1,
+      "loss_ce": 0.2491,
+      "loss_prog": 0.0814,
+      "loss_anchor": 0.0067,
+      "lr": 2.81e-06,
+      "elapsed_min": 39.9
+    },
+    {
+      "step": 80,
+      "total_steps": 117,
+      "epoch": 1,
+      "loss_ce": 0.2533,
+      "loss_prog": 0.0772,
+      "loss_anchor": 0.0151,
+      "lr": 1.61e-06,
+      "elapsed_min": 53.37
+    },
+    {
+      "step": 100,
+      "total_steps": 117,
+      "epoch": 1,
+      "loss_ce": 0.27,
+      "loss_prog": 0.0788,
+      "loss_anchor": 0.0083,
+      "lr": 7.5e-07,
+      "elapsed_min": 66.85
+    },
+    {
+      "step": 117,
+      "total_steps": 117,
+      "epoch": 1,
+      "loss_ce": 0.2651,
+      "loss_prog": 0.0828,
+      "loss_anchor": 0.0067,
+      "lr": 5e-07,
+      "elapsed_min": 77.68
+    }
+  ]
+}

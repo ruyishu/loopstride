@@ -1,0 +1,21 @@
+{
+  "model": "ablate_noanchor_14b_T6",
+  "bench": "math500",
+  "ut_steps": 6,
+  "avg_loops_per_token": 6.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 81.0,
+  "mean_output_tokens": 2712.6,
+  "mean_token_loops": 16275.8,
+  "truncation_rate_pct": 16.4,
+  "wall_seconds": 8360.2,
+  "tokens_per_sec": 162.2,
+  "budget_curve": {
+    "acc@512": 0.8,
+    "acc@1024": 15.4,
+    "acc@2048": 52.0,
+    "acc@4096": 73.2
+  },
+  "strict_math_verify": true
+}

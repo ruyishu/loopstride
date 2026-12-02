@@ -1,0 +1,23 @@
+{
+  "model": "cleanfull_ouro14b_v2_T4",
+  "bench": "aime25",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 30,
+  "samples_per_question": 4,
+  "accuracy_pct": 20.83,
+  "mean_output_tokens": 5616.2,
+  "mean_token_loops": 22464.7,
+  "truncation_rate_pct": 78.33,
+  "wall_seconds": 3235.8,
+  "tokens_per_sec": 208.3,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 0.0,
+    "acc@2048": 1.67,
+    "acc@4096": 15.0
+  },
+  "pass_at_k_pct": 26.67,
+  "maj_at_k_pct": 26.67,
+  "strict_math_verify": true
+}

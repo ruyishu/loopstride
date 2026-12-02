@@ -1,0 +1,21 @@
+{
+  "model": "ablate_noprog_14b_T4",
+  "bench": "math500",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 80.2,
+  "mean_output_tokens": 2609.9,
+  "mean_token_loops": 10439.5,
+  "truncation_rate_pct": 16.0,
+  "wall_seconds": 4571.3,
+  "tokens_per_sec": 285.5,
+  "budget_curve": {
+    "acc@512": 1.2,
+    "acc@1024": 16.0,
+    "acc@2048": 55.0,
+    "acc@4096": 74.8
+  },
+  "strict_math_verify": true
+}

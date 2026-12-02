@@ -1,0 +1,23 @@
+{
+  "model": "loopstride_direct_14b_T4",
+  "bench": "aime24",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 30,
+  "samples_per_question": 8,
+  "accuracy_pct": 25.42,
+  "mean_output_tokens": 5288.8,
+  "mean_token_loops": 21155.2,
+  "truncation_rate_pct": 68.33,
+  "wall_seconds": 5889.9,
+  "tokens_per_sec": 215.5,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 0.0,
+    "acc@2048": 7.08,
+    "acc@4096": 18.33
+  },
+  "pass_at_k_pct": 50.0,
+  "maj_at_k_pct": 50.0,
+  "strict_math_verify": true
+}

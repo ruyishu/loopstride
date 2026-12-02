@@ -1,0 +1,21 @@
+{
+  "model": "sgpcot_r1_14b_T4",
+  "bench": "gsm8k",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 90.8,
+  "mean_output_tokens": 625.0,
+  "mean_token_loops": 2499.9,
+  "truncation_rate_pct": 0.0,
+  "wall_seconds": 389.1,
+  "tokens_per_sec": 803.1,
+  "budget_curve": {
+    "acc@512": 44.4,
+    "acc@1024": 85.8,
+    "acc@2048": 89.6,
+    "acc@4096": 90.6
+  },
+  "strict_math_verify": true
+}

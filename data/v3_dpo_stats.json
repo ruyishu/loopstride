@@ -1,0 +1,9 @@
+{
+  "onpolicy_unique_pairs": 581,
+  "onpolicy_upsampled_2x": 1162,
+  "counterfactual_mid_pairs": 1300,
+  "total_training_pairs": 2462,
+  "avg_chosen_chars": 3253.3,
+  "avg_rejected_chars": 5440.1,
+  "char_ratio_pct": 59.8
+}

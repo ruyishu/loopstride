@@ -1,0 +1,23 @@
+{
+  "model": "pure_sgpcot_r1_14b_T4",
+  "bench": "aime25",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 30,
+  "samples_per_question": 8,
+  "accuracy_pct": 24.17,
+  "mean_output_tokens": 5219.0,
+  "mean_token_loops": 20876.2,
+  "truncation_rate_pct": 70.0,
+  "wall_seconds": 5776.3,
+  "tokens_per_sec": 216.8,
+  "budget_curve": {
+    "acc@512": 0.0,
+    "acc@1024": 0.0,
+    "acc@2048": 4.58,
+    "acc@4096": 22.08
+  },
+  "pass_at_k_pct": 33.33,
+  "maj_at_k_pct": 30.0,
+  "strict_math_verify": true
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "configured_ut_steps": 2,
+    "num_hidden_layers": 24,
+    "forward_steps_observed": 0,
+    "total_decoder_layer_calls": 0,
+    "measured_physical_loops_per_step": 0.0,
+    "exact_match": false
+  },
+  {
+    "configured_ut_steps": 4,
+    "num_hidden_layers": 24,
+    "forward_steps_observed": 0,
+    "total_decoder_layer_calls": 0,
+    "measured_physical_loops_per_step": 0.0,
+    "exact_match": false
+  },
+  {
+    "configured_ut_steps": 6,
+    "num_hidden_layers": 24,
+    "forward_steps_observed": 0,
+    "total_decoder_layer_calls": 0,
+    "measured_physical_loops_per_step": 0.0,
+    "exact_match": false
+  }
+]
