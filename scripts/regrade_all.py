@@ -70,7 +70,11 @@ def per_question_scores(jsonl_path: Path, budget: int | None = None) -> dict[str
 
 
 def pick_primary_jsonl(model_dir: Path, bench: str) -> Path | None:
-    cands = sorted(model_dir.glob(f"{bench}_T*_B6144_*.jsonl")) or sorted(model_dir.glob(f"{bench}*.jsonl"))
+    cands = (
+        [p for p in sorted(model_dir.glob(f"{bench}_T*_B16384_*.jsonl")) if ".shard" not in p.name]
+        or [p for p in sorted(model_dir.glob(f"{bench}_T*_B6144_*.jsonl")) if ".shard" not in p.name]
+        or [p for p in sorted(model_dir.glob(f"{bench}*.jsonl")) if ".shard" not in p.name]
+    )
     return cands[0] if cands else None
 
 
@@ -100,6 +104,8 @@ def main() -> None:
         if not mdir.is_dir() or mdir.name.startswith("_"):
             continue
         for jf in sorted(mdir.glob("*.jsonl")):
+            if ".shard" in jf.name:
+                continue
             s = regrade_single_jsonl(jf, eval_kinds)
             count += 1
             print(f"[regrade] {mdir.name}/{jf.name} -> strict acc={s['accuracy_pct']}% (maj={s.get('maj_at_k_pct','-')})", flush=True)

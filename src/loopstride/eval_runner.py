@@ -25,6 +25,7 @@ from .grading import (
 from .ouro_utils import format_chat_prompt_clean, load_model_and_tokenizer, make_ut_steps_variant_dir
 
 INSTR_MCQ = "Please reason step by step, then put the letter of the correct option inside \\boxed{} (for example \\boxed{C})."
+INSTR_CONCISE_SUFFIX = " Be concise: skip redundant self-checks and trivial intermediate algebra, keeping only essential equations and steps."
 BUDGET_BINS = (512, 1024, 2048, 4096, 8192, 16384)
 
 
@@ -36,8 +37,10 @@ def _has_math_verify() -> bool:
         return False
 
 
-def format_eval_prompt(tok: Any, question: str, kind: str) -> str:
+def format_eval_prompt(tok: Any, question: str, kind: str, prompt_style: str = "default") -> str:
     instr = INSTR_MATH if kind == "math" else INSTR_MCQ
+    if prompt_style == "concise" and kind == "math":
+        instr = instr + INSTR_CONCISE_SUFFIX
     return format_chat_prompt_clean(tok, question.strip() + "\n\n" + instr)
 
 
@@ -123,6 +126,59 @@ def compute_summary(
 
 
 def run_vllm_eval(args: argparse.Namespace) -> None:
+    if args.merge_shards:
+        benches = [b.strip() for b in args.benches.split(",") if b.strip()]
+        out_root = Path(args.out_dir) / args.name
+        nano_py = Path("/data/ibu-bi-ai-share-disk/zk/envs/nanoopd/bin/python")
+        regrade_script = Path(__file__).resolve().parents[2] / "scripts" / "regrade_all.py"
+        for bench in benches:
+            bench_n = max(args.n_samples, args.aime_samples) if bench in ("aime24", "aime25") else args.n_samples
+            tag = f"{bench}_T{args.ut_steps}_B{args.max_new_tokens}_N{bench_n}{args.tag_suffix}"
+            shards = [out_root / f"{tag}.shard{s}of{args.num_shards}.jsonl" for s in range(args.num_shards)]
+            missing = [str(p) for p in shards if not p.exists()]
+            if missing:
+                raise FileNotFoundError(f"Missing shard files for {tag}: {missing}")
+            merged: list[dict[str, Any]] = []
+            max_wall = 0.0
+            for sp_file in shards:
+                merged.extend(read_jsonl(sp_file))
+                meta_f = sp_file.with_suffix(".wall.json")
+                if meta_f.exists():
+                    max_wall = max(max_wall, float(json.loads(meta_f.read_text(encoding="utf-8")).get("wall_seconds", 0.0)))
+            out_jsonl = out_root / f"{tag}.jsonl"
+            bpath = Path(args.eval_data_dir) / f"{bench}.jsonl"
+            kind_map: dict[str, str] = {}
+            if bpath.exists():
+                b_rows = read_jsonl(bpath)
+                orig_order = {str(r["id"]): idx for idx, r in enumerate(b_rows)}
+                kind_map = {str(r["id"]): str(r.get("kind", "math")) for r in b_rows}
+                merged.sort(key=lambda r: (orig_order.get(str(r["id"]), 999999), int(r.get("sample", 0))))
+            if _has_math_verify():
+                for r in merged:
+                    qid = str(r.get("id", ""))
+                    r["correct"] = grade_item(
+                        str(r.get("response", "")),
+                        str(r.get("answer", "")),
+                        kind_map.get(qid, "mcq" if "gpqa" in bench else "math"),
+                        truncated=bool(r.get("truncated", False)),
+                    )
+            write_jsonl(out_jsonl, merged)
+            if (not _has_math_verify()) and nano_py.exists() and regrade_script.exists():
+                import subprocess
+                cp = subprocess.run(
+                    [str(nano_py), str(regrade_script), "--only-file", str(out_jsonl), "--wall-sec", str(max_wall)],
+                    check=False,
+                )
+                if cp.returncode == 0 and (out_root / f"{tag}.summary.json").exists():
+                    print(f"[merge_shards] {(out_root / f'{tag}.summary.json').read_text(encoding='utf-8').strip()}", flush=True)
+                    continue
+            summ = compute_summary(merged, args.name, bench, args.ut_steps, bench_n, args.max_new_tokens, max_wall)
+            if _has_math_verify():
+                summ["strict_math_verify"] = True
+            (out_root / f"{tag}.summary.json").write_text(json.dumps(summ, indent=2), encoding="utf-8")
+            print(f"[merge_shards] {json.dumps(summ)}", flush=True)
+        return
+
     from transformers import AutoConfig, AutoTokenizer
     from vllm import LLM, SamplingParams
 
@@ -132,38 +188,60 @@ def run_vllm_eval(args: argparse.Namespace) -> None:
     actual_ut = args.ut_steps if is_ouro else 1
 
     if is_ouro and int(getattr(cfg, "total_ut_steps", 4)) != args.ut_steps:
-        variant_root = Path(args.out_dir) / "_ut_variants" / f"{args.name}_T{args.ut_steps}"
+        variant_root = Path(args.out_dir) / "_ut_variants" / f"{args.name}_T{args.ut_steps}_s{args.shard_id}"
         load_dir = str(make_ut_steps_variant_dir(model_dir, args.ut_steps, variant_root))
     else:
         load_dir = str(model_dir)
 
     tok = AutoTokenizer.from_pretrained(load_dir, trust_remote_code=True)
-    max_model_len = min(32768, args.max_new_tokens + 1536)
+    max_pos = int(getattr(cfg, "max_position_embeddings", 32768) or 32768)
+    max_model_len = min(max_pos, max(4096, args.max_new_tokens + 1536))
+    actual_max_new = args.budget_force if args.budget_force > 0 else args.max_new_tokens
+
+    # Dynamic KV-cache-aware max_num_seqs to prevent 128-way preemption thrashing on 46GB L20
+    eff_gpu_mem = max(float(args.gpu_mem), 0.93)
+    raw_layers = int(getattr(cfg, "num_hidden_layers", 24) or 24)
+    kv_layers = raw_layers * actual_ut
+    kv_heads = int(getattr(cfg, "num_key_value_heads", getattr(cfg, "num_attention_heads", 16)) or 16)
+    n_heads = int(getattr(cfg, "num_attention_heads", 16) or 16)
+    head_dim = int(getattr(cfg, "head_dim", int(getattr(cfg, "hidden_size", 2048)) // max(1, n_heads)) or 128)
+    kv_bytes_per_tok = max(1, kv_layers * kv_heads * head_dim * 4)
+    est_weight_gb = 5.6 if raw_layers >= 40 else 3.0
+    avail_kv_gb = max(8.0, 44.5 * eff_gpu_mem - est_weight_gb - 2.5)
+    est_kv_toks = int(avail_kv_gb * (1024 ** 3) / kv_bytes_per_tok)
+    target_active_toks = 3200 if actual_max_new >= 12000 else max(1024, actual_max_new // 2)
+    opt_seqs = max(6, min(64, est_kv_toks // max(512, target_active_toks)))
+    half_seqs = max(4, opt_seqs // 2)
+    init_trials = [(False, max_model_len, opt_seqs)]
+    if half_seqs != opt_seqs:
+        init_trials.append((False, max_model_len, half_seqs))
+    init_trials.append((True, max_model_len, half_seqs))
+
     llm = None
-    for eager, mlen, mseqs in [
-        (False, max_model_len, 64),
-        (True, max_model_len, 32),
-        (True, max_model_len, 16),
-    ]:
+    for eager, mlen, mseqs in init_trials:
         try:
             llm = LLM(
                 model=load_dir,
                 trust_remote_code=True,
                 dtype="bfloat16",
                 max_model_len=mlen,
-                gpu_memory_utilization=args.gpu_mem,
+                gpu_memory_utilization=eff_gpu_mem,
                 enforce_eager=eager,
                 max_num_seqs=mseqs,
             )
             max_model_len = mlen
+            print(
+                f"[eval_vllm] init ok: max_model_len={mlen}, max_num_seqs={mseqs}, "
+                f"gpu_mem={eff_gpu_mem}, kv_layers={kv_layers}, est_kv_toks={est_kv_toks}",
+                flush=True,
+            )
             break
         except Exception as e:
-            print(f"[eval_vllm] retry init (eager={eager}, mlen={mlen}) after: {str(e)[:140]}", flush=True)
+            print(f"[eval_vllm] retry init (eager={eager}, mlen={mlen}, mseqs={mseqs}) after: {str(e)[:140]}", flush=True)
             time.sleep(2)
     if llm is None:
         raise RuntimeError(f"vLLM failed to initialize for {load_dir}")
 
-    actual_max_new = args.max_new_tokens
     assert max_model_len >= actual_max_new + 1024, f"max_model_len={max_model_len} < {actual_max_new}+1024"
     benches = [b.strip() for b in args.benches.split(",") if b.strip()]
     out_root = Path(args.out_dir) / args.name
@@ -180,29 +258,108 @@ def run_vllm_eval(args: argparse.Namespace) -> None:
         elif bench == "gsm8k" and args.gsm_limit > 0:
             items = items[: args.gsm_limit]
 
-        bench_n = max(args.n_samples, args.aime_samples) if bench in ("aime24", "aime25") else args.n_samples
-        sp = SamplingParams(
-            n=bench_n,
-            temperature=args.temperature,
-            top_p=0.95 if args.temperature > 0 else 1.0,
-            max_tokens=actual_max_new,
-            skip_special_tokens=False,
-        )
+        if args.num_shards > 1:
+            items = items[args.shard_id :: args.num_shards]
 
-        prompts = [format_eval_prompt(tok, r["question"], r.get("kind", "math")) for r in items]
+        bench_n = max(args.n_samples, args.aime_samples) if bench in ("aime24", "aime25") else args.n_samples
+        tag = f"{bench}_T{actual_ut}_B{actual_max_new}_N{bench_n}{args.tag_suffix}"
+        expected_rows = len(items) * bench_n
+        if args.num_shards > 1:
+            done_jsonl = out_root / f"{tag}.shard{args.shard_id}of{args.num_shards}.jsonl"
+            done_meta = done_jsonl.with_suffix(".wall.json")
+        else:
+            done_jsonl = out_root / f"{tag}.jsonl"
+            done_meta = out_root / f"{tag}.summary.json"
+        if done_jsonl.exists() and done_meta.exists():
+            try:
+                n_exist = sum(1 for ln in done_jsonl.open("r", encoding="utf-8") if ln.strip())
+            except Exception:
+                n_exist = 0
+            if n_exist == expected_rows:
+                print(
+                    f"[eval_vllm] skipping already-completed {done_jsonl.name} ({n_exist}/{expected_rows} rows)",
+                    flush=True,
+                )
+                continue
+
+        stage1_max = max(64, args.budget_force - 64) if args.budget_force > 0 else actual_max_new
+        if bench == "gsm8k" and args.budget_force <= 0:
+            # Grade-school GSM8K reaches 99.5-100% of 16k accuracy by 4096 tokens; capping prevents greedy 16k loops.
+            stage1_max = min(stage1_max, 4096)
+        sp_kwargs: dict[str, Any] = {
+            "n": bench_n,
+            "temperature": args.temperature,
+            "top_p": 0.95 if args.temperature > 0 else 1.0,
+            "max_tokens": stage1_max,
+            "skip_special_tokens": False,
+        }
+        if args.seed >= 0:
+            sp_kwargs["seed"] = args.seed
+        sp = SamplingParams(**sp_kwargs)
+
+        prompts = [format_eval_prompt(tok, r["question"], r.get("kind", "math"), args.prompt_style) for r in items]
         t0 = time.time()
-        outputs = llm.generate(prompts, sp)
+        if bench_n <= 1:
+            outputs = llm.generate(prompts, sp)
+            comp_grid = [[out.outputs[0]] for out in outputs]
+        else:
+            # Flatten multi-sample trajectories into independent n=1 requests so vLLM never gang-allocates
+            # bench_n * 16k KV tokens simultaneously for a single hard prompt.
+            flat_prompts: list[str] = []
+            flat_sps: list[Any] = []
+            for p_txt in prompts:
+                for s_idx in range(bench_n):
+                    s_kw = dict(sp_kwargs, n=1)
+                    if args.seed >= 0:
+                        s_kw["seed"] = int(args.seed) + s_idx * 1009
+                    flat_prompts.append(p_txt)
+                    flat_sps.append(SamplingParams(**s_kw))
+            flat_outs = llm.generate(flat_prompts, flat_sps)
+            comp_grid = [
+                [flat_outs[q_idx * bench_n + s_idx].outputs[0] for s_idx in range(bench_n)]
+                for q_idx in range(len(items))
+            ]
+
+        # Optional s1-style Budget-Forcing Stage 2: force close </think> and emit \boxed{} within remaining 64 tokens
+        forced_continuations: dict[tuple[int, int], tuple[str, int, bool]] = {}
+        if args.budget_force > 0:
+            force_jobs: list[tuple[int, int, str]] = []
+            force_suffix = "\n</think>\nTherefore, the final answer is \\boxed{"
+            for q_idx, (p_txt, comps) in enumerate(zip(prompts, comp_grid)):
+                prompt_has_open_think = p_txt.rstrip().endswith("<think>")
+                for s_idx, comp in enumerate(comps):
+                    r_txt = comp.text
+                    if prompt_has_open_think and not r_txt.lstrip().startswith("<think>"):
+                        r_txt = "<think>\n" + r_txt
+                    if comp.finish_reason == "length" or "</think>" not in r_txt:
+                        force_jobs.append((q_idx, s_idx, p_txt + comp.text + force_suffix))
+            if force_jobs:
+                sp_force = SamplingParams(n=1, temperature=0.0, max_tokens=64, skip_special_tokens=False)
+                f_outs = llm.generate([fj[2] for fj in force_jobs], sp_force)
+                for (q_idx, s_idx, _), fo in zip(force_jobs, f_outs):
+                    c2 = fo.outputs[0]
+                    forced_continuations[(q_idx, s_idx)] = (
+                        force_suffix + c2.text,
+                        len(c2.token_ids),
+                        c2.finish_reason == "length",
+                    )
+
         wall = time.time() - t0
 
         records: list[dict[str, Any]] = []
-        for row, p_txt, out in zip(items, prompts, outputs):
+        for q_idx, (row, p_txt, comps) in enumerate(zip(items, prompts, comp_grid)):
             prompt_has_open_think = p_txt.rstrip().endswith("<think>")
-            for s_idx, comp in enumerate(out.outputs):
+            for s_idx, comp in enumerate(comps):
                 resp_text = comp.text
                 if prompt_has_open_think and not resp_text.lstrip().startswith("<think>"):
                     resp_text = "<think>\n" + resp_text
                 n_tok = len(comp.token_ids)
                 trunc = comp.finish_reason == "length"
+                if (q_idx, s_idx) in forced_continuations:
+                    ext_txt, ext_tok, ext_trunc = forced_continuations[(q_idx, s_idx)]
+                    resp_text = resp_text + ext_txt
+                    n_tok = n_tok + ext_tok
+                    trunc = ext_trunc
                 ok = grade_item(resp_text, str(row["answer"]), row.get("kind", "math"), truncated=trunc)
                 records.append({
                     "id": row["id"],
@@ -214,7 +371,14 @@ def run_vllm_eval(args: argparse.Namespace) -> None:
                     "response": resp_text,
                 })
 
-        tag = f"{bench}_T{actual_ut}_B{args.max_new_tokens}_N{bench_n}"
+        tag = f"{bench}_T{actual_ut}_B{actual_max_new}_N{bench_n}{args.tag_suffix}"
+        if args.num_shards > 1:
+            shard_jsonl = out_root / f"{tag}.shard{args.shard_id}of{args.num_shards}.jsonl"
+            write_jsonl(shard_jsonl, records)
+            shard_jsonl.with_suffix(".wall.json").write_text(json.dumps({"wall_seconds": round(wall, 1)}), encoding="utf-8")
+            print(f"[eval_vllm shard {args.shard_id}/{args.num_shards}] wrote {len(records)} rows -> {shard_jsonl.name} ({wall:.1f}s)", flush=True)
+            continue
+
         out_jsonl = out_root / f"{tag}.jsonl"
         write_jsonl(out_jsonl, records)
         # If current vLLM env lacks math_verify, invoke nanoopd python strict regrader automatically
@@ -345,6 +509,13 @@ def main() -> None:
     ap.add_argument("--hf-batch-size", type=int, default=8)
     ap.add_argument("--gpu-mem", type=float, default=0.88)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--prompt-style", choices=("default", "concise"), default="default")
+    ap.add_argument("--budget-force", type=int, default=0, help="s1-style budget forcing token cap (forces </think>\\boxed{ at B-64)")
+    ap.add_argument("--tag-suffix", default="", help="Optional filename suffix (e.g. _temp0, _bf2048)")
+    ap.add_argument("--num-shards", type=int, default=1)
+    ap.add_argument("--shard-id", type=int, default=0)
+    ap.add_argument("--merge-shards", action="store_true")
     args = ap.parse_args()
 
     if args.backend == "vllm":

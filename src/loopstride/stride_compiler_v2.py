@@ -127,10 +127,10 @@ def compute_block_counterfactual_deltas(
     else:
         blk_loop_gain = [0.0] * m
 
-    def eval_ctx_on_next(ctx_blks: list[str], next_blk: str) -> tuple[float, float]:
-        next_ids = tok(next_blk, add_special_tokens=False)["input_ids"][:64]
+    def eval_ctx_on_next_vec(ctx_blks: list[str], next_blk: str) -> tuple[torch.Tensor | None, torch.Tensor | None]:
+        next_ids = tok(next_blk, add_special_tokens=False)["input_ids"][:48]
         if len(next_ids) < 2:
-            return 0.0, 0.0
+            return None, None
         ctx_txt = prompt_with_open_think + ("\n\n".join(ctx_blks) + "\n\n" if ctx_blks else "")
         c_ids = tok(ctx_txt, add_special_tokens=False)["input_ids"]
         if len(c_ids) > 1600:
@@ -141,35 +141,42 @@ def compute_block_counterfactual_deltas(
         hl, _ = forward_all_loops(model, t_in, use_cache=False)
         n1 = chunked_token_nll(lm_head, hl[0][0, -len(next_ids) :], t_tg, chunk_size=64)
         n4 = chunked_token_nll(lm_head, hl[-1][0, -len(next_ids) :], t_tg, chunk_size=64)
-        return float(n1.mean().item()), float(n4.mean().item())
+        return n1, n4
+
+    def bottleneck_jump(n_wo: torch.Tensor | None, n_with: torch.Tensor | None) -> float:
+        """Peak-sensitive counterfactual NLL jump: avoids 64-token teacher-forced mean dilution on localized algebra."""
+        if n_wo is None or n_with is None or n_wo.numel() == 0:
+            return 0.0
+        diff = n_wo - n_with
+        pos_diff = torch.clamp(diff, min=0.0)
+        k = min(6, int(pos_diff.numel()))
+        top_k = float(torch.topk(pos_diff, k=k).values.mean().item())
+        return 0.70 * top_k + 0.30 * float(diff.mean().item())
 
     delta1 = [999.0] * m
     delta4 = [999.0] * m
-    base_nll4_next = [0.0] * m
+    base_nll4_next: list[torch.Tensor | None] = [None] * m
 
     for j in range(1, m - 1):
         w_start = max(0, j - 3)
-        n1_with, n4_with = eval_ctx_on_next(blocks[w_start : j + 1], blocks[j + 1])
-        n1_wo, n4_wo = eval_ctx_on_next(blocks[w_start:j], blocks[j + 1])
-        delta1[j] = n1_wo - n1_with
-        delta4[j] = n4_wo - n4_with
+        n1_with, n4_with = eval_ctx_on_next_vec(blocks[w_start : j + 1], blocks[j + 1])
+        n1_wo, n4_wo = eval_ctx_on_next_vec(blocks[w_start:j], blocks[j + 1])
+        delta1[j] = bottleneck_jump(n1_wo, n1_with)
+        delta4[j] = bottleneck_jump(n4_wo, n4_with)
         base_nll4_next[j + 1] = n4_with
 
-    def check_cumulative_gap_ok(dropped_cand: set[int], newly_dropped: int, tau_cum4: float = 0.36) -> bool:
-        # Find nearest still-kept block after newly_dropped
+    def check_cumulative_gap_ok(dropped_cand: set[int], newly_dropped: int, tau_cum4: float = 0.55) -> bool:
         nxt = newly_dropped + 1
         while nxt < m - 1 and nxt in dropped_cand:
             nxt += 1
-        # If only a single isolated block was dropped (nxt == newly_dropped + 1 and newly_dropped - 1 not dropped), single delta4 already checked
         if (newly_dropped - 1 not in dropped_cand) and (nxt == newly_dropped + 1):
             return delta4[newly_dropped] <= tau_cum4
-        # Re-verify multi-block gap against full local context!
         w_start = max(0, nxt - 5)
         kept_ctx = [blocks[k] for k in range(w_start, nxt) if k not in dropped_cand]
         full_ctx = blocks[max(0, nxt - 4) : nxt]
-        _, n4_full = eval_ctx_on_next(full_ctx, blocks[nxt])
-        _, n4_kept = eval_ctx_on_next(kept_ctx, blocks[nxt])
-        return (n4_kept - n4_full) <= tau_cum4
+        _, n4_full = eval_ctx_on_next_vec(full_ctx, blocks[nxt])
+        _, n4_kept = eval_ctx_on_next_vec(kept_ctx, blocks[nxt])
+        return bottleneck_jump(n4_kept, n4_full) <= tau_cum4
 
     return delta1, delta4, blk_loop_gain, check_cumulative_gap_ok
 
@@ -179,15 +186,17 @@ def select_pruned_blocks_matched(
     delta1: list[float],
     delta4: list[float],
     check_cum_fn: Any,
-    target_char_ratio: float = 0.52,
-    tau4: float = 0.28,
-    tau_cum4: float = 0.36,
+    target_char_ratio: float = 0.54,
+    tau4: float = 0.50,
+    tau_cum4: float = 0.60,
 ) -> dict[str, list[int]]:
     """Produce three exact length-matched block index selections on `blocks`:
-    1. `loopdiff`: drops fluff first, then folds blocks with `delta4 <= tau4` in descending order of `(delta1 - delta4)`
-       (explicitly selecting steps that shallow r=1 CANNOT skip cleanly but deep r=4 CAN absorb!), with cumulative multi-block gap re-check!
-    2. `shallow_r1`: SGP-style shallow r=1 counterfactual pruning (uses ONLY `delta1` ascending, zero r=4 info), matched to `loopdiff` char budget!
-    3. `uniform`: depth-agnostic evenly-spaced block pruning, matched to `loopdiff` char budget!
+    1. `loopdiff` (`deep_r4`): drops hesitation fluff first, then folds blocks in ASCENDING order of deep
+       bottleneck jump `delta4[j]` (tie-broken by larger loop absorption `delta1[j] - delta4[j]`),
+       guarded by cumulative multi-block gap check `tau_cum4`!
+    2. `shallow_r1`: SGP-style shallow r=1 counterfactual pruning (uses ONLY `delta1` ascending, zero r=4 info),
+       matched to exact `loopdiff` char budget!
+    3. `uniform`: depth-agnostic evenly-spaced block pruning, matched to exact `loopdiff` char budget!
     """
     m = len(blocks)
     full_chars = sum(len(b) + 2 for b in blocks)
@@ -208,24 +217,37 @@ def select_pruned_blocks_matched(
     def _kept_chars(dset: set[int]) -> int:
         return sum(len(blocks[k]) + 2 for k in range(m) if k not in dset)
 
-    # 1. LoopDiff (Δ4 <= tau4, prioritized by largest Δ1 - Δ4, with cumulative gap check!)
+    # 1. Deep-r4 (`loopdiff`): minimum deep jump penalty delta4 ascending, tie-broken by loop absorption (delta1 - delta4)
     fluff_idxs = [j for j in range(1, m - 1) if FLUFF_RE.search(blocks[j].strip())]
     non_fluff = [j for j in range(1, m - 1) if j not in fluff_idxs]
-    # Primary pool: absorbable by 4 loops (`delta4 <= tau4`), ranked by LARGEST `(delta1 - delta4) - 0.5 * max(0, delta4)`
-    absorbable = sorted(
-        [j for j in non_fluff if delta4[j] <= tau4],
-        key=lambda j: (delta1[j] - delta4[j]) - 0.5 * max(0.0, delta4[j]),
-        reverse=True,
+    ranked_deep = sorted(
+        non_fluff,
+        key=lambda j: delta4[j] - 0.12 * max(0.0, delta1[j] - delta4[j]),
     )
     dropped_ld: set[int] = set()
-    for cand_idx in fluff_idxs + absorbable:
+    # Pass 1: strict cumulative deep-jump threshold
+    for cand_idx in fluff_idxs + [j for j in ranked_deep if delta4[j] <= tau4]:
         if m - len(dropped_ld) <= 3 or _kept_chars(dropped_ld) <= target_chars:
             break
         if not _consec_ok(dropped_ld, cand_idx, max_c=3):
             continue
         trial = dropped_ld | {cand_idx}
-        if (cand_idx in fluff_idxs and delta4[cand_idx] <= tau4) or check_cum_fn(trial, cand_idx, tau_cum4):
+        if (cand_idx in fluff_idxs and delta4[cand_idx] <= tau_cum4) or check_cum_fn(trial, cand_idx, tau_cum4):
             dropped_ld.add(cand_idx)
+
+    # Pass 2: if still > 0.68 * full_chars (trace had mostly moderate steps), fold lowest-delta4 blocks up to 0.62 * full_chars
+    soft_floor = max(target_chars, int(full_chars * 0.62))
+    if _kept_chars(dropped_ld) > int(full_chars * 0.68):
+        for cand_idx in fluff_idxs + ranked_deep:
+            if cand_idx in dropped_ld:
+                continue
+            if m - len(dropped_ld) <= 3 or _kept_chars(dropped_ld) <= soft_floor:
+                break
+            if not _consec_ok(dropped_ld, cand_idx, max_c=2):
+                continue
+            trial = dropped_ld | {cand_idx}
+            if check_cum_fn(trial, cand_idx, tau_cum4 * 1.45):
+                dropped_ld.add(cand_idx)
 
     kept_ld = sorted(k for k in range(m) if k not in dropped_ld)
     ld_chars = _kept_chars(dropped_ld)
@@ -491,7 +513,7 @@ def compile_v2_item(
     tskip_body = tok.decode(kept_toks, skip_special_tokens=False).strip()
     tskip_text = f"<think>\n{tskip_body}\n</think>\n{tail_part}"
 
-    base_meta = {"id": item["id"], "question": item["question"], "answer": item["answer"]}
+    base_meta = {"id": item["id"], "source": item.get("source", ""), "question": item["question"], "answer": item["answer"]}
     return {
         "loopstride_v2": {**base_meta, **res_main},
         "clean_full_v2": {**base_meta, **res_full},

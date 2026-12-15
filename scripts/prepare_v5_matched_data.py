@@ -80,7 +80,15 @@ def run_match_sft_ids(base: Path) -> None:
     ids_ls_qw = {str(r["id"]) for r in ls14 if fits_sft_len(r, tok_qw, 4096)}
     inter_qw = sorted(ids_cf_qw & ids_ls_qw)
     (base / "data" / "matched_qwen17b_ids_4096.json").write_text(json.dumps(inter_qw, indent=2), encoding="utf-8")
-    print(f"[match_sft_ids] Qwen3-1.7B @4096: cleanfull_fit={len(ids_cf_qw)}/{len(cf14)}, stride_fit={len(ids_ls_qw)}/{len(ls14)} -> exact_matched={len(inter_qw)}", flush=True)
+    # 3. Ouro-1.4B exact matched IDs at max_seq_len=4096 (for Same-Backbone Ouro T=1 vs T=4 2x2 causal control!)
+    tok14 = AutoTokenizer.from_pretrained(
+        "/data/ibu-bi-ai-share-disk/zk/project/ourloop/models/hf/Ouro-1.4B-Thinking", trust_remote_code=True
+    )
+    ids_cf14 = {str(r["id"]) for r in cf14 if fits_sft_len(r, tok14, 4096)}
+    ids_ls14 = {str(r["id"]) for r in ls14 if fits_sft_len(r, tok14, 4096)}
+    inter14 = sorted(ids_cf14 & ids_ls14)
+    (base / "data" / "matched_14b_ids_4096.json").write_text(json.dumps(inter14, indent=2), encoding="utf-8")
+    print(f"[match_sft_ids] Ouro-1.4B @4096: cleanfull_fit={len(ids_cf14)}/{len(cf14)}, stride_fit={len(ids_ls14)}/{len(ls14)} -> exact_matched={len(inter14)}", flush=True)
 
 
 def run_compile_loopdiff_shard(base: Path, shard_id: int, num_shards: int, target_per_shard: int = 850) -> None:

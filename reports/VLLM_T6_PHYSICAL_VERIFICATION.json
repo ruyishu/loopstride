@@ -1,26 +1,78 @@
 [
   {
+    "configured_ut_steps": 1,
+    "num_hidden_layers": 24,
+    "forward_steps_observed": 8,
+    "total_decoder_layer_calls": 192,
+    "ut_step_attention_calls": {
+      "0": 192
+    },
+    "measured_physical_loops_per_step": 1.0,
+    "hf_hidden_states_len": 1,
+    "hf_measured_physical_loops": 1.0,
+    "exact_match": true
+  },
+  {
     "configured_ut_steps": 2,
     "num_hidden_layers": 24,
-    "forward_steps_observed": 0,
-    "total_decoder_layer_calls": 0,
-    "measured_physical_loops_per_step": 0.0,
-    "exact_match": false
+    "forward_steps_observed": 8,
+    "total_decoder_layer_calls": 384,
+    "ut_step_attention_calls": {
+      "0": 192,
+      "1": 192
+    },
+    "measured_physical_loops_per_step": 2.0,
+    "hf_hidden_states_len": 2,
+    "hf_measured_physical_loops": 2.0,
+    "exact_match": true
+  },
+  {
+    "configured_ut_steps": 3,
+    "num_hidden_layers": 24,
+    "forward_steps_observed": 8,
+    "total_decoder_layer_calls": 576,
+    "ut_step_attention_calls": {
+      "0": 192,
+      "1": 192,
+      "2": 192
+    },
+    "measured_physical_loops_per_step": 3.0,
+    "hf_hidden_states_len": 3,
+    "hf_measured_physical_loops": 3.0,
+    "exact_match": true
   },
   {
     "configured_ut_steps": 4,
     "num_hidden_layers": 24,
-    "forward_steps_observed": 0,
-    "total_decoder_layer_calls": 0,
-    "measured_physical_loops_per_step": 0.0,
-    "exact_match": false
+    "forward_steps_observed": 8,
+    "total_decoder_layer_calls": 768,
+    "ut_step_attention_calls": {
+      "0": 192,
+      "1": 192,
+      "2": 192,
+      "3": 192
+    },
+    "measured_physical_loops_per_step": 4.0,
+    "hf_hidden_states_len": 4,
+    "hf_measured_physical_loops": 4.0,
+    "exact_match": true
   },
   {
     "configured_ut_steps": 6,
     "num_hidden_layers": 24,
-    "forward_steps_observed": 0,
-    "total_decoder_layer_calls": 0,
-    "measured_physical_loops_per_step": 0.0,
-    "exact_match": false
+    "forward_steps_observed": 8,
+    "total_decoder_layer_calls": 1152,
+    "ut_step_attention_calls": {
+      "0": 192,
+      "1": 192,
+      "2": 192,
+      "3": 192,
+      "4": 192,
+      "5": 192
+    },
+    "measured_physical_loops_per_step": 6.0,
+    "hf_hidden_states_len": 6,
+    "hf_measured_physical_loops": 6.0,
+    "exact_match": true
   }
 ]

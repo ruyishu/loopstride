@@ -1,0 +1,23 @@
+{
+  "model": "loopstride_ouro26b_matched_T4_B16k_g0",
+  "bench": "gsm8k",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 1319,
+  "samples_per_question": 1,
+  "accuracy_pct": 91.74,
+  "mean_output_tokens": 1018.7,
+  "mean_token_loops": 4074.8,
+  "truncation_rate_pct": 3.11,
+  "wall_seconds": 17716.3,
+  "tokens_per_sec": 75.8,
+  "budget_curve": {
+    "acc@512": 25.32,
+    "acc@1024": 78.85,
+    "acc@2048": 91.43,
+    "acc@4096": 91.74,
+    "acc@8192": 91.74,
+    "acc@16384": 91.74
+  },
+  "strict_math_verify": true
+}

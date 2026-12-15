@@ -112,6 +112,7 @@ def main() -> None:
     ap.add_argument("--lambda-anchor", type=float, default=0.15)
     ap.add_argument("--extrap-t5-prob", type=float, default=0.20)
     ap.add_argument("--no-trunc-rejected", action="store_true", help="Drop pairs if either chosen or rejected exceeds max_seq_len (preserves EOS symmetrically)")
+    ap.add_argument("--align-sft-aux", type=int, default=1, help="Use exact same multi-loop CE / L_prog / L_anchor formulation as train_sft.py")
     ap.add_argument("--filter-ids-file", default="", help="Optional JSON list of pair IDs for exact matched-problem training")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -241,7 +242,10 @@ def main() -> None:
                     if ouro_flag and len(hp) >= 4:
                         nll_r2 = chunked_token_nll(lm_head, hp[1][0, ans_slice_p], tgt_p, chunk_size=512)
                         nll_r3 = chunked_token_nll(lm_head, hp[2][0, ans_slice_p], tgt_p, chunk_size=512)
-                        l_sft = 0.70 * nll_r4.mean() + 0.15 * nll_r2.mean() + 0.15 * nll_r3.mean()
+                        if args.align_sft_aux:
+                            l_sft = 0.75 * nll_r4.mean() + 0.25 * nll_r3.mean()
+                        else:
+                            l_sft = 0.70 * nll_r4.mean() + 0.15 * nll_r2.mean() + 0.15 * nll_r3.mean()
                     else:
                         nll_r2 = nll_r3 = nll_r4
                         l_sft = nll_r4.mean()
@@ -251,28 +255,40 @@ def main() -> None:
                     if ouro_flag and args.lambda_prog > 0.0 and len(hp) >= 4:
                         pmask = torch.tensor(s["prog_tok"], dtype=torch.bool, device=device)
                         if pmask.any():
-                            nll_r1 = chunked_token_nll(lm_head, hp[0][0, ans_slice_p], tgt_p, chunk_size=512)
-                            d12 = F.relu(nll_r2[pmask] - nll_r1[pmask].detach() + 0.5 * args.prog_margin).mean()
                             d23 = F.relu(nll_r3[pmask] - nll_r2[pmask].detach() + args.prog_margin).mean()
                             d34 = F.relu(nll_r4[pmask] - nll_r3[pmask].detach() + args.prog_margin).mean()
-                            l_prog = (d12 + d23 + d34) / 3.0
+                            if args.align_sft_aux:
+                                l_prog = 0.5 * (d23 + d34)
+                            else:
+                                nll_r1 = chunked_token_nll(lm_head, hp[0][0, ans_slice_p], tgt_p, chunk_size=512)
+                                d12 = F.relu(nll_r2[pmask] - nll_r1[pmask].detach() + 0.5 * args.prog_margin).mean()
+                                l_prog = (d12 + d23 + d34) / 3.0
                             if do_t5 and len(hp) >= 5:
                                 nll_r5 = chunked_token_nll(lm_head, hp[4][0, ans_slice_p], tgt_p, chunk_size=512)
                                 l_prog = l_prog + 0.25 * F.relu(nll_r5[pmask] - nll_r4[pmask].detach() + 0.02).mean()
 
-                    # Fixed-point anchor loss (r2 <-> r4 on anchor spans, and r4 <-> r5 when T=5!)
+                    # Fixed-point anchor loss (strictly masked by amask on BOTH T=4 and T=5!)
                     l_anc = l_sft.new_zeros(())
                     if ouro_flag and args.lambda_anchor > 0.0 and len(hp) >= 4:
                         amask = torch.tensor(s["anchor_tok"], dtype=torch.bool, device=device)
                         if amask.any():
-                            l_anc = chunked_kl_anchor(
-                                lm_head, hp[1][0, ans_slice_p][amask], hp[3][0, ans_slice_p][amask], chunk_size=256
-                            )
-                        if do_t5 and len(hp) >= 5:
-                            l_t5 = chunked_kl_anchor(
-                                lm_head, hp[3][0, ans_slice_p], hp[4][0, ans_slice_p], chunk_size=256
-                            )
-                            l_anc = l_anc + 0.5 * l_t5
+                            if args.align_sft_aux:
+                                kl_23 = chunked_kl_anchor(
+                                    lm_head, hp[1][0, ans_slice_p][amask], hp[2][0, ans_slice_p][amask], chunk_size=256
+                                )
+                                kl_34 = chunked_kl_anchor(
+                                    lm_head, hp[2][0, ans_slice_p][amask], hp[3][0, ans_slice_p][amask], chunk_size=256
+                                )
+                                l_anc = 0.5 * (kl_23 + kl_34)
+                            else:
+                                l_anc = chunked_kl_anchor(
+                                    lm_head, hp[1][0, ans_slice_p][amask], hp[3][0, ans_slice_p][amask], chunk_size=256
+                                )
+                            if do_t5 and len(hp) >= 5:
+                                l_t5 = chunked_kl_anchor(
+                                    lm_head, hp[3][0, ans_slice_p][amask], hp[4][0, ans_slice_p][amask], chunk_size=256
+                                )
+                                l_anc = l_anc + 0.5 * l_t5
 
                     # Exact decoupled DPO gradient scalar w = -beta * alpha_dpo * sigmoid(-delta)
                     delta = args.beta * ((float(pol_logp_pos.detach().item()) - s["ref_logp_pos"]) - (pol_logp_neg_val - s["ref_logp_neg"]))

@@ -1,0 +1,23 @@
+{
+  "model": "cleanfull_ouro26b_matched_T4_B16k_g0",
+  "bench": "math500",
+  "ut_steps": 4,
+  "avg_loops_per_token": 4.0,
+  "questions": 500,
+  "samples_per_question": 1,
+  "accuracy_pct": 85.0,
+  "mean_output_tokens": 4287.1,
+  "mean_token_loops": 17148.3,
+  "truncation_rate_pct": 13.2,
+  "wall_seconds": 39577.5,
+  "tokens_per_sec": 54.2,
+  "budget_curve": {
+    "acc@512": 2.6,
+    "acc@1024": 16.6,
+    "acc@2048": 49.4,
+    "acc@4096": 74.0,
+    "acc@8192": 82.4,
+    "acc@16384": 85.0
+  },
+  "strict_math_verify": true
+}

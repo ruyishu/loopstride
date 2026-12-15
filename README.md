@@ -11,13 +11,13 @@ Pretrained fixed-depth Looped Language Models (`ByteDance/Ouro-1.4B-Thinking` an
 2. **Generation Budget Truncation**: Verbose step-by-step arithmetic exhausts token budgets (e.g., `19.8%` truncation on MATH-500 at 6,144 tokens; `~80%` on AIME24/25).
 
 **LoopStride** aligns explicit CoT step-size with latent recurrent depth:
-- **Stage 0 Zero-Leakage Causal Probe (`src/loopstride/free_gen_stage0.py`)**: Full-prefix symbolic/regex decontaminated multi-step MATH-500 prefixes comparing `Full`, `Uniform`, `Shallow-r1 (Δ1)`, and **`LoopDiff (Δ4 ≤ τ, max Δ1 − Δ4 + cumulative gap verification)`** under autonomous greedy decoding across $T \in \{1,2,3,4\}$.
-- **Counterfactual Depth-Aware / Loop-Differential Compiler (`src/loopstride/stride_compiler_v2.py`)**: Folds local micro-derivations absorbable within $T=4$ loops (`Δ4 <= τ`, prioritized by loop absorption advantage `Δ1 − Δ4` with multi-block cumulative gap re-verification) while protecting milestone steps.
+- **Stage 0 Zero-Leakage Train-Split Causal Probe (`src/loopstride/free_gen_stage0.py`)**: Full-prefix symbolic/regex decontaminated multi-step `MATH-lighteval` train-split prefixes (`0` evaluation-set overlap) comparing `Full`, `Uniform`, `Shallow-r1 (min peak-Δ1)`, and **`Deep-r4 (min peak-Δ4 + cumulative gap verification)`** under autonomous greedy decoding across $T \in \{1,2,3,4\}$.
+- **Bottleneck-Aware Counterfactual Stride Compiler (`src/loopstride/stride_compiler_v2.py`)**: Measures peak token-level counterfactual NLL jump ($0.7\text{top-}6 + 0.3\text{mean}$) across loops, folding hesitation fluff and $T=4$-absorbable micro-derivations in ascending $\Delta_4$ order while protecting algebraic milestones.
 - **Multi-Loop SFT & Decoupled Length-Normalized Loop-DPO (`src/loopstride/train_sft.py`, `src/loopstride/train_v3_dpo.py`)**:
-  - Multi-loop cross-entropy supervision on $y^+$;
+  - Unified multi-loop cross-entropy supervision ($0.75\,\mathcal{L}_{r=4} + 0.25\,\mathcal{L}_{r=3}$) on $y^+$;
   - Memory-decoupled length-normalized DPO (`--no-trunc-rejected`, $<16$ GB VRAM per GPU);
-  - Cross-loop monotonic progress loss $\mathcal{L}_{\text{prog}}$ on mathematical payload tokens (`prog_char_spans`, with `.detach()` on shallower loops);
-  - Output-distribution consistency regularization $\mathcal{L}_{\text{anchor}}$ across loops ($r=2 \to 4$ on prose transitions and $r=4 \to 5$ on 20% $T=5$ unrolls via `set_ouro_ut_steps(model, 5)`).
+  - Cross-loop monotonic progress loss $\mathcal{L}_{\text{prog}}$ on mathematical payload tokens (`prog_char_spans`, adjacent loops $r=2\to 3, 3\to 4$ with `.detach()` on shallower loops);
+  - Output-distribution consistency regularization $\mathcal{L}_{\text{anchor}}$ strictly masked to `anchor_char_spans` across adjacent loops ($r=2 \to 3, 3 \to 4$, plus $r=4 \to 5$ on $T=5$ unrolls).
 - **Strict Post-`</think>` Verifier & Statistical Suite (`src/loopstride/grading.py`, `scripts/regrade_all.py`)**:
   - `truncated=True` $\to$ `False`; unclosed `</think>` $\to$ `False`; extracts answers strictly after the final `</think>` via `math_verify`;
   - Reports `B=10,000` Phipson-Smyth Monte Carlo paired bootstrap 95% CIs + exact two-sided binomial McNemar $p$-values.
@@ -61,16 +61,17 @@ loopstride/
 
 ---
 
-## 3. Headline Verified Results (Strict Post-`</think>` `math_verify`)
+## 3. Verified Matched-ID Results & `v6` ACL Suite (`scripts/launch_v6_acl.py`)
 
-- **`Ouro-2.6B` (`T=4`, Stage-1 SFT)**:
-  - `MATH-500`: Base `79.00%` (`2,927` tok) $\to$ Same-Data `CleanFull-2.6B` `80.40%` (`2,895` tok) $\to$ **`LoopStride-2.6B` `87.20%`** (`2,325` tok, `-19.7%` vs CleanFull, **`+6.80 pp`**, `p < 0.001`; `@2048` budget: `46.80% -> 59.40%`, **`+12.60 pp`**).
-  - `GSM8K`: `CleanFull` `92.40%` $\to$ **`LoopStride-2.6B` `95.00%`** (`+2.60 pp`, `p = 0.007`).
-  - `AIME24 / AIME25`: Base `21.67% / 15.00%` $\to$ `CleanFull` `27.50% / 25.83%` $\to$ **`LoopStride-2.6B` `34.17% (Maj@4=53.3%) / 28.33%`**.
-- **`Ouro-1.4B` (`T=4` & `T=6` Extrapolation)**:
-  - `MATH-500 (T=4)`: Base `78.60%` (`2,869` tok, `@2K: 47.80%`) $\to$ `CleanFull` `79.80%` / `TokenSkip` `79.80%` / `OverFold` `72.20%` $\to$ **`LoopStride-Direct-1.4B` `84.80%`** (`2,119` tok, `@2K: 67.60%` **`+19.80 pp`**).
-  - `MATH-500 (T=6)`: Base collapses `78.60% -> 74.20%` (`-4.40 pp`); pure offline `SGP-style` drops `84.80% -> 80.00%` (`-4.80 pp`); **`LoopStride-Direct-1.4B` holds `83.60%`** (`+9.40 pp` over Base `T=6`).
-- **Active `v5` Surgical Suite (`scripts/launch_v5_surgical.py`)**:
-  - Closes all external audit confounds: (1) Zero-leakage 4-condition Stage-0 DiD probe (`501-503`); (2) `4096`-token exact matched-ID `2.6B` & `Dense Qwen3-1.7B` SFT controls (`504-506`); (3) Pure offline & shared-on-policy `LoopDiff (Δ1−Δ4)` vs `SGP-Δ1` head-to-head (`507-510`).
+- **Exact Matched-ID `Ouro-2.6B` (`2,428` identical problem IDs, `T=4`, Stage-1 SFT, `@6144` baseline prior to `v6` `16k` sweep)**:
+  - `MATH-500`: `CleanFull-2.6B-Matched` `83.40%` (`2,772` tok, `@2048`: `46.60%`) $\to$ **`LoopStride-2.6B-Matched` `85.20%`** (`2,320` tok, `-16.3%` tokens; **`@2048`: `61.00%` (`+14.40 pp`, $p = 3.3\times 10^{-15}$)**; mutually-completed `both_fin=416` accuracy preserved at `96.88%` vs `97.84%`).
+  - `AIME24 / AIME25 (N=4, @6144)`: `CleanFull-2.6B-Matched` `25.00% / 25.00%` $\to$ **`LoopStride-2.6B-Matched` `34.17% (+9.17 pp, p=0.012) / 29.17%`** (`100%` accuracy preserved on all mutually finished problems, plus `6` and `5` newly finished problems).
+- **Matched-ID Single-Pass Contrast (`Dense Qwen3-1.7B`, `4,874` identical problem IDs, `T=1`)**:
+  - `MATH-500`: `CleanFull-Matched` `75.60%` $\to$ `Stride-Matched` `74.40%` (`-1.20 pp`), with mutually-completed (`both_fin=383`) accuracy dropping **`94.78% -> 89.82%` (`-4.96 pp`)**.
+- **Active `v6` ACL Complete Audit-Closing Suite (`scripts/launch_v6_acl.py`)**:
+  - Physical `vLLM + HF` layer-execution hook proof across $T \in \{1,2,3,4,6\}$ (`src/loopstride/vllm_hook_probe.py`);
+  - Unconstrained `max_new_tokens=16384` deterministic (`temp=0.0`, full `GSM8K-1319` + `MATH-500`) & multi-sample (`N=8` `AIME24/25`, `N=4` `MATH-500`) evaluations;
+  - Inference-only baselines (`Concise Prompting` & `s1-style Budget-Forcing @2048/@4096`);
+  - Zero-confound **Same-Backbone `Ouro (T=1 vs T=4) × (CleanFull vs Stride)` Pure-CE $2\times 2$** (`1.4B` & `2.6B`) + **3-seed** (`seed=42, 101, 202`) stability (`scripts/audit_acl_tables.py`).
 
 See **[MIGRATION_H4_GUIDE.md](MIGRATION_H4_GUIDE.md)** for exact H4 setup, base model downloads, and training data / checkpoint transfer instructions.
